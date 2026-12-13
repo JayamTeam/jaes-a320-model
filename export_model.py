@@ -55,14 +55,37 @@ scene = bpy.context.scene
 bahan, gambar = {}, {}
 
 
+# cat badan yang boleh dilukis (lihat buat_cat.py); kalau ada, dipakai apa adanya
+LIVERY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'livery-a320.png')
+
+
+def cat_badan():
+    img = bpy.data.images.load(LIVERY)
+    img.pack()
+    return img
+
+
+def kaca():
+    """Warna kaca kokpit. Harus berupa tekstur: penampil di web mengabaikan warna dasar material."""
+    img = bpy.data.images.new('kaca', 4, 4)
+    img.pixels = (*GELAP, 1.0) * 16
+    img.pack()
+    return img
+
+
 def material(tex):
     if tex not in bahan:
         m = bpy.data.materials.new('m%d' % len(bahan))
         m.use_nodes = True
         bsdf = m.node_tree.nodes['Principled BSDF']
-        if tex and os.path.exists(tex):
+        if tex and (tex == 'kaca' or os.path.exists(tex)):
             if tex not in gambar:
-                gambar[tex] = dua_warna(tex, 1024 if 'Fuse-Main' in tex else 512)
+                if tex == 'kaca':
+                    gambar[tex] = kaca()
+                elif 'Fuse-Main' in tex and os.path.exists(LIVERY):
+                    gambar[tex] = cat_badan()
+                else:
+                    gambar[tex] = dua_warna(tex, 1024 if 'Fuse-Main' in tex else 512)
             node = m.node_tree.nodes.new('ShaderNodeTexImage')
             node.image = gambar[tex]
             m.node_tree.links.new(node.outputs['Color'], bsdf.inputs['Base Color'])
@@ -81,7 +104,7 @@ for rel in ('Fuselage/res/A320-216.ac', 'Fuselage/res/CFM56.ac'):
         me = bpy.data.meshes.new(o.name)
         me.from_pydata([ke_blender(v) for v in verts], [], [[r[0] for r in s[2]] for s in muka])
         tex = os.path.normpath(os.path.join(os.path.dirname(path), o.tex)) if o.tex else None
-        me.materials.append(material(tex))
+        me.materials.append(material('kaca' if o.name == 'Windsheild' else tex))
         uv = me.uv_layers.new(name='UVMap')
         for poly, (_, _, refs) in zip(me.polygons, muka):
             for li, (_, u, v) in zip(poly.loop_indices, refs):

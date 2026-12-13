@@ -10,12 +10,12 @@ Fly-by-Wire 3D module of the Jayam Aviation Explanation System (JAES).
 
 ### Fly-by-Wire 3D
 
-Changed from the original model (12 December 2026):
+Changed from the original model (12 and 13 December 2026):
 
 - The fuselage and static parts are merged into one mesh.
 - Landing gear and some parts are removed.
 - The origin of each control surface is moved to its hinge line.
-- Textures are reduced to two colours.
+- Repainted white with cabin and cockpit windows.
 - Only the sidestick is taken from the cockpit model.
 - The result is exported to glTF.
 
@@ -46,6 +46,7 @@ Thorsten Herrmann, Semir Gebran. The upstream copyright notes are in
 | `preview.webp` | A picture of the model |
 | `stick.json` | The converted sidestick |
 | `export_model.py`, `acparse.py` | The conversion scripts |
+| `livery-a320.png`, `buat_cat.py` | The white paint and the script that made it |
 | `original-models.zip` | The upstream files the scripts read |
 
 ## Rebuild
